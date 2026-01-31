@@ -13,7 +13,7 @@ func main() {
 	db.AutoMigrate(&models.User{})
 
 	r := gin.Default()
-	r.POST("/users", controllers.CreateUserHandler)
+	r.POST("/sign_up", controllers.CreateUserHandler)
 	r.GET("/users/:id", controllers.GetUserHandler)
 	r.DELETE("/users/:id", controllers.DeleteUserHandler)
 	r.Run()
