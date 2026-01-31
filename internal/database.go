@@ -1,0 +1,20 @@
+package internal
+
+import (
+	"log"
+
+	"gorm.io/driver/sqlite"
+	"gorm.io/gorm"
+)
+
+var DB *gorm.DB
+
+func InitDB() *gorm.DB {
+	db, err := gorm.Open(sqlite.Open("test.db"), &gorm.Config{})
+	if err != nil {
+		log.Fatalf("データベース接続失敗: %v", err)
+	}
+
+	log.Println("データベース接続成功")
+	return db
+}
