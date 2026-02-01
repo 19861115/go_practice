@@ -33,6 +33,33 @@ func CreateUserHandler(c *gin.Context) {
 	})
 }
 
+func SignInHandler(c *gin.Context) {
+	var credentials struct {
+		Email    string `json:"email" binding:"required"`
+		Password string `json:"password" binding:"required"`
+	}
+	if err := c.ShouldBindJSON(&credentials); err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+	db := internal.InitDB()
+	ctx := context.Background()
+	if user, err := gorm.G[models.User](db).Where("Email = ? AND Password = ?", credentials.Email, credentials.Password).First(ctx); err != nil {
+		c.JSON(http.StatusUnauthorized, gin.H{"error": "Invalid email or password"})
+		return
+	} else {
+		token, err := internal.GenerateToken(user.ID)
+		if err != nil {
+			c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to generate access token"})
+			return
+		}
+		c.JSON(http.StatusOK, gin.H{
+			"user":  user,
+			"token": token,
+		})
+	}
+}
+
 func GetUserHandler(c *gin.Context) {
 	id := c.Param("id")
 	db := internal.InitDB()
