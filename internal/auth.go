@@ -22,15 +22,16 @@ func ParseToken(tokenString string) (uint, error) {
 	if err != nil {
 		return 0, err
 	}
-	if claims, ok := token.Claims.(jwt.MapClaims); ok && token.Valid {
-		if exp, err := token.Claims.GetExpirationTime(); err == nil {
-			if time.Now().After(exp.Time) {
-				return 0, jwt.ErrTokenExpired
-			}
-		} else {
-			user_id := uint(claims["user_id"].(float64))
-			return user_id, nil
-		}
+	claims, ok := token.Claims.(jwt.MapClaims)
+	if !ok || !token.Valid {
+		return 0, jwt.ErrTokenInvalidClaims
 	}
-	return 0, jwt.ErrTokenInvalidClaims
+
+	exp, err := claims.GetExpirationTime()
+	if err != nil || time.Now().After(exp.Time) {
+		return 0, jwt.ErrTokenExpired
+	}
+
+	user_id := uint(claims["user_id"].(float64))
+	return user_id, nil
 }
