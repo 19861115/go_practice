@@ -12,6 +12,7 @@ import (
 func main() {
 	db := initializers.InitDB()
 	db.AutoMigrate(&models.User{})
+	db.AutoMigrate(&models.Post{})
 
 	r := gin.Default()
 	r.POST("/sign_up", controllers.CreateUserHandler)
@@ -21,6 +22,8 @@ func main() {
 	{
 		auth.GET("/users/:id", controllers.GetUserHandler)
 		auth.DELETE("/users/:id", controllers.DeleteUserHandler)
+		auth.POST("/posts", controllers.CreatePostHandler)
+		auth.GET("/posts", controllers.ListPostsHandler)
 	}
 	r.Run()
 }
