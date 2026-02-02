@@ -2,8 +2,9 @@ package controllers
 
 import (
 	"context"
-	"go_practice/internal"
-	"go_practice/models"
+	"go_practice/db/initializers"
+	"go_practice/internal/helpers"
+	"go_practice/internal/models"
 	"net/http"
 
 	"github.com/gin-gonic/gin"
@@ -16,13 +17,13 @@ func CreateUserHandler(c *gin.Context) {
 		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
 	}
-	db := internal.InitDB()
+	db := initializers.InitDB()
 	ctx := context.Background()
 	if err := gorm.G[models.User](db).Create(ctx, &user); err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
 		return
 	}
-	token, err := internal.GenerateToken(user.ID)
+	token, err := helpers.GenerateToken(user.ID)
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to generate access token"})
 		return
@@ -42,13 +43,13 @@ func SignInHandler(c *gin.Context) {
 		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
 	}
-	db := internal.InitDB()
+	db := initializers.InitDB()
 	ctx := context.Background()
 	if user, err := gorm.G[models.User](db).Where("Email = ? AND Password = ?", credentials.Email, credentials.Password).First(ctx); err != nil {
 		c.JSON(http.StatusUnauthorized, gin.H{"error": "Invalid email or password"})
 		return
 	} else {
-		token, err := internal.GenerateToken(user.ID)
+		token, err := helpers.GenerateToken(user.ID)
 		if err != nil {
 			c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to generate access token"})
 			return
@@ -62,7 +63,7 @@ func SignInHandler(c *gin.Context) {
 
 func GetUserHandler(c *gin.Context) {
 	id := c.Param("id")
-	db := internal.InitDB()
+	db := initializers.InitDB()
 	ctx := context.Background()
 	if user, err := gorm.G[models.User](db).Where("id = ?", id).First(ctx); err != nil {
 		c.JSON(http.StatusNotFound, gin.H{"error": "User not found"})
@@ -73,7 +74,7 @@ func GetUserHandler(c *gin.Context) {
 
 func DeleteUserHandler(c *gin.Context) {
 	id := c.Param("id")
-	db := internal.InitDB()
+	db := initializers.InitDB()
 	ctx := context.Background()
 	if _, err := gorm.G[models.User](db).Where("id = ?", id).Delete(ctx); err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})

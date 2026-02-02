@@ -1,7 +1,7 @@
-package controllers
+package middleware
 
 import (
-	"go_practice/internal"
+	"go_practice/internal/helpers"
 	"net/http"
 
 	"github.com/gin-gonic/gin"
@@ -15,7 +15,7 @@ func AuthMiddleware() gin.HandlerFunc {
 			return
 		}
 		tokenString := authHeader[len("Bearer "):]
-		userID, err := internal.ParseToken(tokenString)
+		userID, err := helpers.ParseToken(tokenString)
 		if err != nil {
 			c.AbortWithStatusJSON(http.StatusUnauthorized, gin.H{"error": "Invalid or expired token", "details": err.Error()})
 			return
